@@ -1,0 +1,168 @@
+'use strict';
+
+/**
+ * The week summary: numbers are computed here, in code, so the figure the app
+ * speaks is always the figure in the ledger. Bulbul only has to say it.
+ *
+ * Entries use the ledger model shared with nadeem9986/expense-tracker:
+ *   { date: 'YYYY-MM-DD', amount: <rupees>, type: 'spent' | 'in', category, note }
+ */
+
+const CATEGORY_LABELS = {
+  food: { en: 'food', hi: 'खाने', kn: 'ಊಟ' },
+  transport: { en: 'travel', hi: 'सफ़र', kn: 'ಪ್ರಯಾಣ' },
+  groceries: { en: 'groceries', hi: 'किराने', kn: 'ದಿನಸಿ' },
+  bills: { en: 'bills', hi: 'बिल', kn: 'ಬಿಲ್' },
+  health: { en: 'health', hi: 'दवा-इलाज', kn: 'ಆರೋಗ್ಯ' },
+  rent: { en: 'rent', hi: 'किराया', kn: 'ಬಾಡಿಗೆ' },
+  fun: { en: 'fun', hi: 'मनोरंजन', kn: 'ಮನರಂಜನೆ' },
+  shopping: { en: 'shopping', hi: 'खरीदारी', kn: 'ಖರೀದಿ' },
+  other: { en: 'other', hi: 'अन्य', kn: 'ಇತರೆ' },
+};
+
+const rupees = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+
+function dayKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function windowStart(daysAgo, now) {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  d.setDate(d.getDate() - daysAgo);
+  return dayKey(d);
+}
+
+function label(category, lang) {
+  const entry = CATEGORY_LABELS[category] || CATEGORY_LABELS.other;
+  return entry[lang] || entry.en;
+}
+
+function inWindow(entries, from, to) {
+  return entries.filter((entry) => entry.type !== 'in' && entry.date >= from && entry.date <= to);
+}
+
+/**
+ * @param {Array} entries
+ * @param {Date} [now]
+ */
+function statsFor(entries, now = new Date()) {
+  const thisWeekFrom = windowStart(6, now);
+  const lastWeekFrom = windowStart(13, now);
+  const lastWeekTo = windowStart(7, now);
+  const today = dayKey(now);
+
+  const week = inWindow(entries, thisWeekFrom, today);
+  const previous = inWindow(entries, lastWeekFrom, lastWeekTo);
+
+  const byCategory = {};
+  for (const entry of week) {
+    const category = entry.category || 'other';
+    byCategory[category] = (byCategory[category] || 0) + Number(entry.amount || 0);
+  }
+
+  const topCategory = Object.entries(byCategory).sort((a, b) => b[1] - a[1])[0] || null;
+  const biggest = week
+    .slice()
+    .sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0))[0] || null;
+
+  const total = week.reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
+  const prevTotal = previous.reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
+
+  return {
+    from: thisWeekFrom,
+    to: today,
+    total: Math.round(total),
+    count: week.length,
+    byCategory,
+    topCategory: topCategory ? { category: topCategory[0], total: Math.round(topCategory[1]) } : null,
+    biggest: biggest
+      ? {
+          amount: Math.round(Number(biggest.amount || 0)),
+          note: biggest.note || '',
+          category: biggest.category || 'other',
+        }
+      : null,
+    prevTotal: Math.round(prevTotal),
+    delta: Math.round(total - prevTotal),
+  };
+}
+
+function changeSentence(stats, lang) {
+  if (!stats.prevTotal) {
+    if (lang === 'hi') return 'पिछले हफ़्ते कुछ दर्ज नहीं था, इसलिए तुलना नहीं है।';
+    if (lang === 'kn') return 'ಕಳೆದ ವಾರ ಏನೂ ದಾಖಲಾಗಿರಲಿಲ್ಲ, ಹೋಲಿಕೆ ಇಲ್ಲ.';
+    return 'Nothing was logged last week, so there is nothing to compare.';
+  }
+  const diff = rupees.format(Math.abs(stats.delta));
+  if (stats.delta === 0) {
+    if (lang === 'hi') return 'पिछले हफ़्ते के बराबर।';
+    if (lang === 'kn') return 'ಕಳೆದ ವಾರದಷ್ಟೇ.';
+    return 'That is the same as last week.';
+  }
+  const up = stats.delta > 0;
+  if (lang === 'hi') return `पिछले हफ़्ते से ₹${diff} ${up ? 'ज़्यादा' : 'कम'}।`;
+  if (lang === 'kn') return `ಕಳೆದ ವಾರಕ್ಕಿಂತ ₹${diff} ${up ? 'ಜಾಸ್ತಿ' : 'ಕಡಿಮೆ'}.`;
+  return `That is ₹${diff} ${up ? 'more' : 'less'} than last week.`;
+}
+
+function emptySentence(lang) {
+  if (lang === 'hi') return 'इस हफ़्ते कोई खर्च दर्ज नहीं है।';
+  if (lang === 'kn') return 'ಈ ವಾರ ಯಾವುದೇ ಖರ್ಚು ದಾಖಲಾಗಿಲ್ಲ.';
+  return 'No spending logged this week.';
+}
+
+function buildText(stats, lang) {
+  if (!stats.count) return emptySentence(lang);
+  const total = rupees.format(stats.total);
+  const biggest = stats.biggest;
+  const top = stats.topCategory;
+
+  if (lang === 'hi') {
+    const parts = [
+      `इस हफ़्ते आपने ${stats.count} खर्चों में ₹${total} खर्च किए।`,
+    ];
+    if (biggest) {
+      parts.push(`सबसे बड़ा खर्च ₹${rupees.format(biggest.amount)} था, ${label(biggest.category, 'hi')} पर।`);
+    }
+    if (top) {
+      parts.push(`सबसे ज़्यादा पैसा ${label(top.category, 'hi')} में गया, ₹${rupees.format(top.total)}।`);
+    }
+    parts.push(changeSentence(stats, 'hi'));
+    return parts.join(' ');
+  }
+
+  if (lang === 'kn') {
+    const parts = [
+      `ಈ ವಾರ ನೀವು ${stats.count} ಖರ್ಚುಗಳಲ್ಲಿ ₹${total} ಖರ್ಚು ಮಾಡಿದ್ದೀರಿ.`,
+    ];
+    if (biggest) {
+      parts.push(`ಅತಿ ದೊಡ್ಡ ಖರ್ಚು ₹${rupees.format(biggest.amount)}, ಅದು ${label(biggest.category, 'kn')} ಮೇಲೆ.`);
+    }
+    if (top) {
+      parts.push(`ಹೆಚ್ಚು ಹಣ ${label(top.category, 'kn')} ಗೆ ಹೋಗಿದೆ, ₹${rupees.format(top.total)}.`);
+    }
+    parts.push(changeSentence(stats, 'kn'));
+    return parts.join(' ');
+  }
+
+  const parts = [`This week you spent ₹${total} across ${stats.count} ${stats.count === 1 ? 'entry' : 'entries'}.`];
+  if (biggest) {
+    const what = biggest.note ? `${biggest.note} (${label(biggest.category, 'en')})` : label(biggest.category, 'en');
+    parts.push(`The biggest was ₹${rupees.format(biggest.amount)} on ${what}.`);
+  }
+  if (top) {
+    parts.push(`${label(top.category, 'en').replace(/^./, (c) => c.toUpperCase())} took the most: ₹${rupees.format(top.total)}.`);
+  }
+  parts.push(changeSentence(stats, 'en'));
+  return parts.join(' ');
+}
+
+function summarize(entries, lang = 'en') {
+  const stats = statsFor(entries);
+  return { text: buildText(stats, lang), stats };
+}
+
+module.exports = { summarize, statsFor, buildText, CATEGORY_LABELS, dayKey };

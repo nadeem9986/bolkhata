@@ -1,0 +1,25 @@
+{
+  "name": "bolkhata",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Speak an expense in Kannada, Hindi or English and it becomes a clean ledger entry, with a spoken summary of the week. Sarvam Saaras for speech to text, the Sarvam chat model to read the sentence, Bulbul for the summary voice.",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "prove": "node scripts/prove.js",
+    "test": "node scripts/test-parse.js && node scripts/test-ledger.js"
+  },
+  "keywords": [
+    "sarvam",
+    "kannada",
+    "hindi",
+    "speech-to-text",
+    "text-to-speech",
+    "expenses"
+  ],
+  "author": "Nadeem A",
+  "license": "UNLICENSED"
+}

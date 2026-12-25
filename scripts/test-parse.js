@@ -1,0 +1,58 @@
+'use strict';
+
+/**
+ * Checks on the offline reader: the one that runs when there is no key, and
+ * when a Sarvam call fails. No server, no network.
+ */
+
+const assert = require('assert');
+const { parseEntry } = require('../server/parse');
+
+const cases = [
+  // text, amount, category, direction
+  ['auto pe do sau diye', 200, 'transport', 'spent'],
+  ['chai twenty rupees', 20, 'food', 'spent'],
+  ['ಟಿಫಿನ್ ಬಾಕ್ಸ್‌ಗೆ ನೂರು ರೂಪಾಯಿ', 100, 'food', 'spent'],
+  ['ಆಟೋಗೆ ಇನ್ನೂರು ರೂಪಾಯಿ', 200, 'transport', 'spent'],
+  ['bijli bill ek hazaar do sau', 1200, 'bills', 'spent'],
+  ['दूध और ब्रेड के पचास रुपये', 50, 'groceries', 'spent'],
+  ['doodh aur bread ke pachaas rupaye', 50, 'groceries', 'spent'],
+  ['dawai ke dhai sau', 250, 'health', 'spent'],
+  ['auto ke liye dedh sau diye', 150, 'transport', 'spent'],
+  ['movie ticket do sau pachaas', 250, 'fun', 'spent'],
+  ['ಕಿರಾಣಾ ಅಂಗಡಿಗೆ ಮುನ್ನೂರು', 300, 'groceries', 'spent'],
+  ['mobile recharge ₹१९९', 199, 'bills', 'spent'],
+  ['salary mila pandrah hazaar', 15000, 'other', 'in'],
+  ['Ravi se paanch sau mile', 500, 'other', 'in'],
+  ['bike petrol ek sau bees', 120, 'transport', 'spent'],
+  ['shoes for 2 thousand', 2000, 'shopping', 'spent'],
+];
+
+let passed = 0;
+for (const [text, amount, category, direction] of cases) {
+  const entry = parseEntry(text);
+  try {
+    assert.strictEqual(entry.amount, amount, `amount for "${text}"`);
+    assert.strictEqual(entry.category, category, `category for "${text}"`);
+    assert.strictEqual(entry.direction, direction, `direction for "${text}"`);
+    assert.ok(entry.note.length > 0, `note for "${text}"`);
+    passed += 1;
+    console.log(`ok   ${text} -> ₹${entry.amount} · ${entry.category} · ${entry.direction}`);
+  } catch (error) {
+    console.log(`FAIL ${text}: ${error.message} (got ₹${entry.amount} · ${entry.category} · ${entry.direction})`);
+  }
+}
+
+// A sentence with no amount must not invent one.
+const empty = parseEntry('went to the shop');
+try {
+  assert.strictEqual(empty.amount, null);
+  assert.ok(empty.confidence <= 0.3);
+  passed += 1;
+  console.log('ok   no amount said -> amount null, low confidence');
+} catch (error) {
+  console.log(`FAIL no-amount case: ${error.message}`);
+}
+
+console.log(`\n${passed}/${cases.length + 1} parser checks passed`);
+process.exit(passed === cases.length + 1 ? 0 : 1);

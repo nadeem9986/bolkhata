@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BolKhata — speak your spend</title>
+    <meta name="description" content="Speak an expense in Kannada, Hindi or English and it becomes a clean ledger entry, with a spoken summary of the week." />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="mark">₹</span>
+        <span>
+          <strong>BolKhata</strong>
+          <small>ಬೋಲ್ ಖಾತಾ · बोल खाता</small>
+        </span>
+      </div>
+      <div class="controls">
+        <span id="providerBadge" class="badge badge-wait">checking…</span>
+        <label class="field">
+          <span>Speak in</span>
+          <select id="speakLang">
+            <option value="auto" selected>Auto detect</option>
+            <option value="kn-IN">ಕನ್ನಡ</option>
+            <option value="hi-IN">हिन्दी</option>
+            <option value="en-IN">English</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Summary in</span>
+          <select id="summaryLang">
+            <option value="kn" selected>ಕನ್ನಡ</option>
+            <option value="hi">हिन्दी</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <main>
+      <section class="card listen">
+        <button id="micBtn" class="mic" type="button" aria-label="Start recording">
+          <span class="mic-dot"></span>
+        </button>
+        <p id="micState" class="mic-state">Tap to speak</p>
+        <p class="examples">
+          Try: “auto pe do sau diye” · “ಟಿಫಿನ್‌ಗೆ ನೂರು ರೂಪಾಯಿ” · “bijli bill ek hazaar do sau”
+        </p>
+        <form id="textForm" class="text-row">
+          <input id="textInput" type="text" autocomplete="off" placeholder="or type it, in any of the three languages" />
+          <button type="submit">Read it</button>
+        </form>
+        <p id="listenError" class="error" hidden></p>
+      </section>
+
+      <section id="draftCard" class="card draft" hidden>
+        <div class="draft-head">
+          <h2>Check the entry</h2>
+          <span id="draftBadge" class="badge"></span>
+        </div>
+        <p class="heard"><span>Heard</span> <q id="draftHeard"></q></p>
+        <div id="draftNotes" class="notes"></div>
+        <form id="draftForm" class="draft-grid">
+          <label class="field">
+            <span>Amount (₹)</span>
+            <input id="draftAmount" type="number" min="0" step="1" inputmode="decimal" required />
+          </label>
+          <label class="field">
+            <span>Direction</span>
+            <select id="draftDirection">
+              <option value="spent" selected>Spent</option>
+              <option value="in">Money in</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <select id="draftCategory">
+              <option value="food">Food</option>
+              <option value="transport">Transport</option>
+              <option value="groceries">Groceries</option>
+              <option value="bills">Bills</option>
+              <option value="health">Health</option>
+              <option value="rent">Rent</option>
+              <option value="fun">Fun</option>
+              <option value="shopping">Shopping</option>
+              <option value="other" selected>Other</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Person</span>
+            <select id="draftPerson"></select>
+          </label>
+          <label class="field wide">
+            <span>Note</span>
+            <input id="draftNote" type="text" maxlength="120" />
+          </label>
+          <label class="field">
+            <span>Date</span>
+            <input id="draftDate" type="date" required />
+          </label>
+          <div class="draft-actions">
+            <button type="submit" class="primary">Save entry</button>
+            <button type="button" id="discardBtn" class="ghost">Discard</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>This week</h2>
+          <span id="weekTotal" class="week-total">₹0</span>
+        </div>
+        <div id="entryList" class="entries"></div>
+        <div class="row">
+          <button id="summaryBtn" class="primary">Speak the week</button>
+          <button id="csvBtn" class="ghost">Statement (CSV)</button>
+          <label class="ghost file-btn">
+            Import MoneyLedger backup
+            <input id="importInput" type="file" accept="application/json" />
+          </label>
+        </div>
+        <div id="summaryOut" class="summary" hidden>
+          <p id="summaryText"></p>
+          <audio id="summaryAudio" controls preload="none"></audio>
+          <div id="summaryNotes" class="notes"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>People</h2>
+        </div>
+        <div id="peopleList" class="people"></div>
+        <form id="personForm" class="text-row">
+          <input id="personName" type="text" maxlength="40" placeholder="Add a person" />
+          <button type="submit">Add</button>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Speech in: Saaras · sentence to entry: the Sarvam chat model · summary voice: Bulbul.
+        Audio goes to Sarvam only when a key is set in <code>.env</code>; without one the app runs on a labelled stub.
+      </p>
+    </footer>
+
+    <script src="ledger.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
