@@ -120,10 +120,17 @@ const INCOME_WORDS = new Set([
 const CURRENCY_AFTER = 2; // how many tokens ahead to look for a rupee word
 
 function normalize(text) {
-  return String(text || '')
+  let s = String(text || '')
     .replace(/[०-९೦-೯]/g, (ch) => DIGITS[ch] || ch)
-    .replace(/[₹]/g, ' ₹ ')
+    .replace(/[₹]/g, ' ₹ ');
+  // "1,200" and "15,000" are one amount, not two numbers, so the thousands
+  // separators go before punctuation is stripped.
+  while (/\d,\d{3}/.test(s)) s = s.replace(/(\d),(\d{3})/g, '$1$2');
+  // A decimal point inside a number is part of the amount: 99.99 is not 99 and 99.
+  s = s.replace(/(\d)\.(?=\d)/g, '$1\u0000');
+  return s
     .replace(/[.,!?;:"'()\[\]{}]/g, ' ')
+    .replace(/\u0000/g, '.')
     .replace(/\s+/g, ' ')
     .trim()
     .toLowerCase();
@@ -131,6 +138,9 @@ function normalize(text) {
 
 function tokenValue(token) {
   if (/^\d+(\.\d+)?$/.test(token)) return Number(token);
+  // "1.5k", "2k", "10K" are how people say amounts out loud.
+  const thousands = /^(\d+(?:\.\d+)?)k$/.exec(token);
+  if (thousands) return Number(thousands[1]) * 1000;
   if (token in NUMBER_WORDS) return NUMBER_WORDS[token];
   return null;
 }
