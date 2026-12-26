@@ -26,6 +26,13 @@ const cases = [
   ['Ravi se paanch sau mile', 500, 'other', 'in'],
   ['bike petrol ek sau bees', 120, 'transport', 'spent'],
   ['shoes for 2 thousand', 2000, 'shopping', 'spent'],
+  // amounts written the way people type them: thousands separators, decimals, a k suffix
+  ['auto 1,200', 1200, 'transport', 'spent'],
+  ['rent 15,000 paid by upi', 15000, 'rent', 'spent'],
+  ['bescom bill 1234.50', 1234.5, 'bills', 'spent'],
+  ['snacks 99.99', 99.99, 'food', 'spent'],
+  ['paid 1.5k for petrol', 1500, 'transport', 'spent'],
+  ['petrol 2k', 2000, 'transport', 'spent'],
 ];
 
 let passed = 0;
