@@ -36,6 +36,9 @@ const cases = [
   ['movie 250 two tickets', 250, 'fun', 'spent'],
   ['500 for 2 movie tickets', 500, 'fun', 'spent'],
   ['chai 10 and biscuit 20', 20, 'food', 'spent'],
+  ['paid 1 lakh for deposit', 100000, 'other', 'spent'],
+  ['salary 50k', 50000, 'other', 'in'],
+  ['received deposit 5000', 5000, 'other', 'in'],
 ];
 
 let passed = 0;
