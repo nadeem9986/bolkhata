@@ -155,7 +155,9 @@
         amount: Number(t.amount) || 0,
         note: String(t.note || ''),
         category: t.category || 'other',
-        date: t.date || today(),
+        // A backup is a file from outside: only a plain date gets in, so nothing
+        // that came out of it can end up as markup on the page.
+        date: /^\d{4}-\d{2}-\d{2}$/.test(String(t.date || '')) ? t.date : today(),
         ts: t.ts || Date.now(),
         img: null,
       });
