@@ -113,8 +113,17 @@ const CATEGORIES = {
 
 const INCOME_WORDS = new Set([
   'received', 'receive', 'got', 'get', 'credit', 'credited', 'deposit',
+  'salary', 'tankha', 'vetan', 'sambal', 'सैलरी', 'तनख्वाह', 'वेतन', 'ಸಂಬಳ', 'ಸ್ಯಾಲರಿ',
   'mila', 'mile', 'aaya', 'aaye', 'jama', 'banditu', 'sikkitu',
   'मिला', 'आया', 'जमा', 'ಬಂತು', 'ಬಂದಿತು', 'ಸಿಕ್ಕಿತು', 'ಜಮಾ',
+]);
+
+// Words that say money left the hand. They outrank a noun like "deposit", which is
+// what someone pays *into* something: "paid 1 lakh for deposit" is still a spend.
+const SPEND_WORDS = new Set([
+  'paid', 'pay', 'gave', 'give', 'spent', 'spend', 'bought', 'buy', 'bought',
+  'kharch', 'kharcha', 'diye', 'diya', 'kharid', 'kharida',
+  'खर्च', 'दिए', 'दिया', 'खरीदा', 'ಕೊಟ್ಟೆ', 'ಕೊಟ್ಟು', 'ಖರ್ಚು', 'ಖರೀದಿ',
 ]);
 
 const CURRENCY_AFTER = 2; // how many tokens ahead to look for a rupee word
@@ -242,6 +251,7 @@ function findCategory(tokens) {
 }
 
 function findDirection(tokens) {
+  if (tokens.some((token) => SPEND_WORDS.has(token))) return 'spent';
   return tokens.some((token) => INCOME_WORDS.has(token)) ? 'in' : 'spent';
 }
 
