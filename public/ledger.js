@@ -28,16 +28,28 @@
   }
 
   function load() {
+    var raw = null;
     try {
-      var raw = global.localStorage.getItem(STORAGE_KEY);
+      raw = global.localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaults();
       var state = JSON.parse(raw);
-      if (!valid(state)) return defaults();
-      if (!state.theme) state.theme = null;
-      return state;
+      if (valid(state)) {
+        if (!state.theme) state.theme = null;
+        return state;
+      }
     } catch (error) {
-      return defaults();
+      // fall through: the book that would not parse is kept below
     }
+    // About to start from an empty book, so keep the copy that could not be read:
+    // the next save writes over the stored one, and that would lose it for good.
+    if (raw) {
+      try {
+        global.localStorage.setItem(STORAGE_KEY + '-unreadable', raw);
+      } catch (error) {
+        /* no room to keep it; the app still has to open */
+      }
+    }
+    return defaults();
   }
 
   function save(state) {
