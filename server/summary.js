@@ -22,16 +22,26 @@ const CATEGORY_LABELS = {
 
 const rupees = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 
+// The week is counted in the user's day, not the server's. A server running in UTC
+// would otherwise still call it yesterday until 05:30 IST, and drop everything the
+// person logged after midnight.
+const TZ_OFFSET_MIN = Number(process.env.TZ_OFFSET_MIN || 330); // Asia/Kolkata
+
+function inUserDay(date) {
+  return new Date(date.getTime() + TZ_OFFSET_MIN * 60000);
+}
+
 function dayKey(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  const d = inUserDay(date);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
 
 function windowStart(daysAgo, now) {
-  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  d.setDate(d.getDate() - daysAgo);
+  const d = inUserDay(now);
+  d.setUTCDate(d.getUTCDate() - daysAgo);
   return dayKey(d);
 }
 
