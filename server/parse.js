@@ -261,7 +261,9 @@ function makeNote(tokens, amountGroup, original) {
     return !CURRENCY_WORDS.has(token);
   });
   const note = kept.join(' ').replace(/\s+/g, ' ').trim();
-  const source = note || normalize(original);
+  // "500" alone leaves no note: falling back to the whole line would put the
+  // amount in the ledger twice, once as the amount and once as the note.
+  const source = note || (amountGroup ? '' : normalize(original));
   if (!source) return '';
   return source.length > 90 ? source.slice(0, 90).replace(/\s+\S*$/, '') : source;
 }
