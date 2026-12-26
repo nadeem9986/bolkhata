@@ -180,6 +180,15 @@ function findAmounts(tokens) {
       start = -1;
       return;
     }
+    // Two numbers written as digits are two amounts ("250 two tickets"), not one
+    // number folded together. Number words still fold: "do sau" is 200.
+    const previous = index > 0 ? tokens[index - 1] : '';
+    const digitThenSmall = /^\d+$/.test(previous) && Number(previous) >= 100 && value < 100;
+    if (run.length && ((/^\d+$/.test(token) && /^\d+$/.test(previous)) || digitThenSmall)) {
+      groups.push({ values: run, start, end: index });
+      run = [];
+      start = -1;
+    }
     if (!run.length) start = index;
     run.push(value);
   });
@@ -201,7 +210,8 @@ function pickAmount(groups) {
   if (!groups.length) return null;
   const withCurrency = groups.filter((group) => group.hasCurrency);
   const pool = withCurrency.length ? withCurrency : groups;
-  return pool[pool.length - 1];
+  // The amount being logged is the big number: "500 for 2 tickets", not the 2.
+  return pool.reduce((best, group) => (group.amount > best.amount ? group : best));
 }
 
 function isIndicScript(word) {
