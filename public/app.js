@@ -104,7 +104,7 @@
             '<div><div class="cat">' +
             (CATEGORY_WORDS[txn.category] || 'Other') +
             '</div><div class="when">' +
-            txn.date +
+            escapeHtml(txn.date) +
             ' · ' +
             person +
             '</div></div>' +
