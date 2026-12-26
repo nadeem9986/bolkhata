@@ -132,7 +132,7 @@ function buildText(stats, lang) {
 
   if (lang === 'hi') {
     const parts = [
-      `इस हफ़्ते आपने ${stats.count} खर्चों में ₹${total} खर्च किए।`,
+      `इस हफ़्ते आपने ${stats.count} ${stats.count === 1 ? 'खर्चे' : 'खर्चों'} में ₹${total} खर्च किए।`,
     ];
     if (biggest) {
       parts.push(`सबसे बड़ा खर्च ₹${rupees.format(biggest.amount)} था, ${label(biggest.category, 'hi')} पर।`);
@@ -146,7 +146,7 @@ function buildText(stats, lang) {
 
   if (lang === 'kn') {
     const parts = [
-      `ಈ ವಾರ ನೀವು ${stats.count} ಖರ್ಚುಗಳಲ್ಲಿ ₹${total} ಖರ್ಚು ಮಾಡಿದ್ದೀರಿ.`,
+      `ಈ ವಾರ ನೀವು ${stats.count} ${stats.count === 1 ? 'ಖರ್ಚಿನಲ್ಲಿ' : 'ಖರ್ಚುಗಳಲ್ಲಿ'} ₹${total} ಖರ್ಚು ಮಾಡಿದ್ದೀರಿ.`,
     ];
     if (biggest) {
       parts.push(`ಅತಿ ದೊಡ್ಡ ಖರ್ಚು ₹${rupees.format(biggest.amount)}, ಅದು ${label(biggest.category, 'kn')} ಮೇಲೆ.`);
