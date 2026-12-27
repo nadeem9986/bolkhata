@@ -75,6 +75,11 @@ async function handleVoice(req, res) {
   if (audioBase64 && audioBase64.length > (config.maxAudioBytes * 4) / 3) {
     return sendJson(res, 413, { error: { message: 'That clip is over the 12 MB limit.' } });
   }
+  // One spoken expense is a sentence. A page that sends a whole document is either
+  // broken or is about to spend real money on a model call, so it is refused here.
+  if (typedText.length > 500) {
+    return sendJson(res, 413, { error: { message: 'That is too long for one expense. Say it in a sentence.' } });
+  }
 
   const language = typeof body.language === 'string' ? body.language : 'auto';
   const heard = await provider.transcribe({
