@@ -51,7 +51,15 @@ function label(category, lang) {
 }
 
 function inWindow(entries, from, to) {
-  return entries.filter((entry) => entry.type !== 'in' && entry.date >= from && entry.date <= to);
+  // A damaged book can carry an entry that is not an object, or an amount that is not
+  // a number. The summary has to still answer, so those rows are skipped here instead
+  // of throwing a 500 at the person asking what they spent.
+  return entries.filter((entry) => {
+    if (!entry || typeof entry !== 'object') return false;
+    if (entry.type === 'in') return false;
+    if (!Number.isFinite(Number(entry.amount)) || Number(entry.amount) <= 0) return false;
+    return entry.date >= from && entry.date <= to;
+  });
 }
 
 /**
