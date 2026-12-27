@@ -165,6 +165,10 @@
     });
     payload.txns.forEach(function (t) {
       if (known[t.id]) return;
+      // An amount that is not a positive number is not money: -500 would read as a
+      // spend that raises the balance, and "abc" would import as a zero entry.
+      var amount = Math.abs(Number(t.amount));
+      if (!isFinite(amount) || amount <= 0) return;
       var name = payload.members[t.m];
       var index = state.members.indexOf(name);
       if (index === -1) index = 0;
@@ -172,7 +176,7 @@
         id: t.id || uid(),
         m: index,
         type: t.type === 'in' ? 'in' : 'spent',
-        amount: Number(t.amount) || 0,
+        amount: amount,
         note: String(t.note || ''),
         category: t.category || 'other',
         // A backup is a file from outside: only a plain date gets in, so nothing
