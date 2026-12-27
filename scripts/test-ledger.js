@@ -116,5 +116,34 @@ check('state survives a save and load round trip', () => {
   assert.strictEqual(back.txns.length, state.txns.length);
 });
 
-console.log(`\n${passed}/8 ledger checks passed`);
-process.exit(passed === 8 ? 0 : 1);
+check('the demo rows fill the screen and stay out of the saved book', () => {
+  const state = Ledger.defaults();
+  Ledger.seedDemo(state);
+  assert.strictEqual(state.txns.length, 5, 'the seed should put five rows on screen');
+  Ledger.save(state);
+  const saved = JSON.parse(store[Ledger.STORAGE_KEY]);
+  assert.strictEqual(saved.txns.length, 0, 'no sample row may reach the book');
+  state.txns.push({ id: 'real', m: 0, type: 'spent', amount: 250, note: 'chai', category: 'food', date: '2026-12-27', ts: Date.now() });
+  Ledger.save(state);
+  const after = JSON.parse(store[Ledger.STORAGE_KEY]);
+  assert.strictEqual(after.txns.length, 1, 'the real entry is saved');
+  assert.strictEqual(after.txns[0].note, 'chai');
+});
+
+check('a backup cannot import a negative amount or a zero entry', () => {
+  const state = Ledger.defaults();
+  const result = Ledger.importBackup(state, {
+    app: 'money-ledger',
+    members: ['Me'],
+    txns: [
+      { m: 0, type: 'spent', amount: -500, note: 'refund', date: '2026-12-26', ts: 1 },
+      { m: 0, type: 'spent', amount: 'abc', note: 'junk', date: '2026-12-26', ts: 2 },
+      { m: 0, type: 'spent', amount: 250, note: 'ok', date: '2026-12-26', ts: 3 },
+    ],
+  });
+  assert.strictEqual(result.added, 2, 'the junk row is skipped');
+  assert.deepStrictEqual(state.txns.map((t) => t.amount), [500, 250]);
+});
+
+console.log(`\n${passed}/10 ledger checks passed`);
+process.exit(passed === 10 ? 0 : 1);
