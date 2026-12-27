@@ -54,7 +54,15 @@
 
   function save(state) {
     try {
-      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      // Sample rows from ?seed=demo are there to fill a screenshot. They stay on the
+      // screen and out of the book: a shared demo link used to leave five expenses
+      // that looked exactly like the person's own.
+      var book = {
+        members: state.members,
+        txns: (state.txns || []).filter(function (t) { return !t.demo; }),
+        theme: state.theme === undefined ? null : state.theme,
+      };
+      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(book));
       return true;
     } catch (error) {
       return false;
@@ -202,6 +210,7 @@
         ts: d.getTime(),
         img: null,
         heard: null,
+        demo: true,
       });
     });
     return samples.length;
