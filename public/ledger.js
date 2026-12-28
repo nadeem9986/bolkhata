@@ -155,9 +155,12 @@
     if (!payload || payload.app !== APP_TAG || !Array.isArray(payload.txns) || !Array.isArray(payload.members)) {
       throw new Error('That is not a Money Ledger backup file.');
     }
-    var added = 0;
+    var added = 0, skippedPeople = 0;
+    // A name that is blank or only spaces would import as an empty person you cannot
+    // tell apart from the others, so it is trimmed and an empty one is not added.
     payload.members.forEach(function (name) {
-      if (state.members.indexOf(name) === -1) state.members.push(name);
+      var clean = String(name == null ? '' : name).trim().slice(0, 40);
+      if (clean && state.members.indexOf(clean) === -1) state.members.push(clean);
     });
     var known = {};
     state.txns.forEach(function (t) {
@@ -169,9 +172,11 @@
       // spend that raises the balance, and "abc" would import as a zero entry.
       var amount = Math.abs(Number(t.amount));
       if (!isFinite(amount) || amount <= 0) return;
-      var name = payload.members[t.m];
-      var index = state.members.indexOf(name);
-      if (index === -1) index = 0;
+      var name = String(payload.members[t.m] == null ? '' : payload.members[t.m]).trim().slice(0, 40);
+      var index = name ? state.members.indexOf(name) : -1;
+      // An entry whose person is missing cannot be put on anybody: it used to land on the
+      // first person in the book, so someone else's spending was charged to you. Dropped.
+      if (index === -1) { skippedPeople += 1; return; }
       state.txns.push({
         id: t.id || uid(),
         m: index,
@@ -187,7 +192,7 @@
       });
       added += 1;
     });
-    return { added: added, members: payload.members.length, skippedScreenshots: Object.keys(payload.images || {}).length };
+    return { added: added, members: payload.members.length, skippedScreenshots: Object.keys(payload.images || {}).length, skippedPeople: skippedPeople };
   }
 
   function seedDemo(state) {
