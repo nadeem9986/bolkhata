@@ -405,7 +405,8 @@
         persist();
         render();
         showError('');
-        els.micState.textContent = 'Imported ' + result.added + ' entries from Money Ledger';
+        els.micState.textContent = 'Imported ' + result.added + ' entries from Money Ledger'
+          + (result.skippedPeople ? ' (' + result.skippedPeople + ' left out: no matching person)' : '');
       } catch (error) {
         showError(error.message);
       }
