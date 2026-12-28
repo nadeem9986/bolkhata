@@ -20,7 +20,18 @@ const CATEGORY_LABELS = {
   other: { en: 'other', hi: 'अन्य', kn: 'ಇತರೆ' },
 };
 
-const rupees = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+// Paise are real money, and this file's whole job is to say the ledger's own figure.
+// Rounding to whole rupees made two ₹10.50 entries speak as ₹11 and ₹11 under a ₹21
+// total, so amounts are kept to the paise and printed the way the ledger prints them:
+// a whole amount stays whole, one with paise shows two decimals.
+const round2 = (n) => Math.round(Number(n || 0) * 100) / 100;
+const WHOLE = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const PAISE = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function money(n) {
+  const v = round2(n);
+  return (v % 1 === 0 ? WHOLE : PAISE).format(v);
+}
+const rupees = { format: money };
 
 // The week is counted in the user's day, not the server's. A server running in UTC
 // would otherwise still call it yesterday until 05:30 IST, and drop everything the
@@ -92,19 +103,19 @@ function statsFor(entries, now = new Date()) {
   return {
     from: thisWeekFrom,
     to: today,
-    total: Math.round(total),
+    total: round2(total),
     count: week.length,
     byCategory,
-    topCategory: topCategory ? { category: topCategory[0], total: Math.round(topCategory[1]) } : null,
+    topCategory: topCategory ? { category: topCategory[0], total: round2(topCategory[1]) } : null,
     biggest: biggest
       ? {
-          amount: Math.round(Number(biggest.amount || 0)),
+          amount: round2(biggest.amount),
           note: biggest.note || '',
           category: biggest.category || 'other',
         }
       : null,
-    prevTotal: Math.round(prevTotal),
-    delta: Math.round(total - prevTotal),
+    prevTotal: round2(prevTotal),
+    delta: round2(total - prevTotal),
   };
 }
 
