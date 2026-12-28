@@ -24,12 +24,14 @@ new Function('window', source)(windowShim);
 const Ledger = windowShim.Ledger;
 
 let passed = 0;
+let failed = 0;
 function check(name, fn) {
   try {
     fn();
     passed += 1;
     console.log(`ok   ${name}`);
   } catch (error) {
+    failed += 1;
     console.log(`FAIL ${name}: ${error.message}`);
   }
 }
@@ -91,6 +93,33 @@ check('a Money Ledger backup imports its people and entries', () => {
   assert.strictEqual(ravi.category, 'other', 'old entries get the other category');
 });
 
+check('an entry with no matching person is dropped, not charged to the first person', () => {
+  const state = { members: ['Me'], txns: [] };
+  const result = Ledger.importBackup(state, {
+    app: 'money-ledger',
+    members: ['Me', 'Ravi'],
+    txns: [
+      { id: 'ok', m: 1, type: 'spent', amount: 250, note: 'auto', date: '2026-12-19', ts: 9 },
+      { id: 'ghost', m: 9, type: 'spent', amount: 500, note: 'no such person', date: '2026-12-19', ts: 10 },
+      { id: 'null', m: null, type: 'spent', amount: 300, note: 'missing index', date: '2026-12-19', ts: 11 },
+    ],
+  });
+  assert.strictEqual(result.added, 1);
+  assert.strictEqual(result.skippedPeople, 2);
+  assert.strictEqual(state.txns.length, 1);
+  assert.strictEqual(state.txns[0].m, 1);
+});
+
+check('a blank name in a backup does not become an empty person', () => {
+  const state = { members: ['Me'], txns: [] };
+  Ledger.importBackup(state, {
+    app: 'money-ledger',
+    members: ['Me', '   ', ''],
+    txns: [{ id: 'p', m: 0, type: 'spent', amount: 5, note: 'x', date: '2026-12-19', ts: 1 }],
+  });
+  assert.deepStrictEqual(state.members, ['Me']);
+});
+
 check('importing the same backup twice adds nothing', () => {
   const state = { members: ['Me'], txns: [] };
   const payload = {
@@ -145,5 +174,7 @@ check('a backup cannot import a negative amount or a zero entry', () => {
   assert.deepStrictEqual(state.txns.map((t) => t.amount), [500, 250]);
 });
 
-console.log(`\n${passed}/10 ledger checks passed`);
-process.exit(passed === 10 ? 0 : 1);
+// The total is counted, not written down: a fixed "/10" went on saying 10 after more
+// checks were added, and a failing check still exited 0 because only passes were counted.
+console.log(`\n${passed}/${passed + failed} ledger checks passed`);
+process.exit(failed ? 1 : 0);
