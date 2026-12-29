@@ -108,6 +108,10 @@ const CATEGORIES = {
   shopping: [
     'shirt', 'dress', 'shoes', 'clothes', 'amazon', 'flipkart', 'myntra',
     'gift', 'shopping', 'कपड़े', 'जूते', 'गिफ्ट', 'ಬಟ್ಟೆ', 'ಶರ್ಟ್', 'ಚಪ್ಪಲಿ',
+    // The verbs people actually say. "bought 1.5k worth of books" was landing in
+    // "other", so a week of shopping never showed up as shopping. Only the buying
+    // words go here: "book" would catch "booked a cab", which is travel.
+    'bought', 'buy', 'purchase', 'खरीद', 'ಖರೀದಿ',
   ],
 };
 
