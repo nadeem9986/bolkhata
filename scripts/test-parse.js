@@ -39,6 +39,14 @@ const cases = [
   ['paid 1 lakh for deposit', 100000, 'other', 'spent'],
   ['salary 50k', 50000, 'other', 'in'],
   ['received deposit 5000', 5000, 'other', 'in'],
+  // the buying verbs, in all three languages: a week of shopping said "bought" and the
+  // category came back as "other", so the summary never named shopping
+  ['bought 1.5k worth of books', 1500, 'shopping', 'spent'],
+  ['buy 300 shoes', 300, 'shopping', 'spent'],
+  ['खरीद 500', 500, 'shopping', 'spent'],
+  ['ಖರೀದಿ 400', 400, 'shopping', 'spent'],
+  // and the word that must not be caught by them
+  ['booked 250 cab', 250, 'transport', 'spent'],
 ];
 
 let passed = 0;
