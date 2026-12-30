@@ -19,6 +19,11 @@ const cases = [
   ['doodh aur bread ke pachaas rupaye', 50, 'groceries', 'spent'],
   ['dawai ke dhai sau', 250, 'health', 'spent'],
   ['auto ke liye dedh sau diye', 150, 'transport', 'spent'],
+  // a fraction word before a compound number multiplies the whole number: "sawa do sau"
+  // is 250, not 1.25 plus two, times a hundred
+  ['sawa do sau ka auto', 250, 'transport', 'spent'],
+  ['dhai do hazaar ka rent', 5000, 'rent', 'spent'],
+  ['dedh hazaar do sau ka petrol', 1700, 'transport', 'spent'],
   ['movie ticket do sau pachaas', 250, 'fun', 'spent'],
   ['ಕಿರಾಣಾ ಅಂಗಡಿಗೆ ಮುನ್ನೂರು', 300, 'groceries', 'spent'],
   ['mobile recharge ₹१९९', 199, 'bills', 'spent'],
