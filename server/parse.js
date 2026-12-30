@@ -162,7 +162,21 @@ function tokenValue(token) {
  * Fold a run of number words into one amount.
  * "do sau" -> 200, "ek hazaar do sau" -> 1200, "dedh hazaar" -> 1500.
  */
+// "dedh", "dhai", "sawa" and "adha" multiply the number they come before, and that
+// number can be more than one word: "sawa do sau" is 1.25 x 200, not (1.25 + 2) x 100.
+const FRACTIONS = new Set([0.5, 1.25, 1.5, 2.5]);
+
 function foldGroup(values) {
+  if (values.length > 1 && FRACTIONS.has(values[0])) {
+    // take the number up to and including the next round word (hundred, thousand, lakh)
+    let cut = 1;
+    while (cut < values.length && values[cut] < 100) cut += 1;
+    if (cut < values.length) cut += 1;
+    const part = foldGroup(values.slice(1, cut));
+    const rest = foldGroup(values.slice(cut));
+    if (part === null) return rest;
+    return values[0] * part + (rest === null ? 0 : rest);
+  }
   let total = 0;
   let current = 0;
   let seen = false;
