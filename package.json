@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node server/index.js",
     "prove": "node scripts/prove.js",
-    "test": "node scripts/test-parse.js && node scripts/test-ledger.js && node scripts/test-summary.js"
+    "test": "node scripts/test-parse.js && node scripts/test-ledger.js && node scripts/test-summary.js && node scripts/test-summary-request.js"
   },
   "keywords": [
     "sarvam",
