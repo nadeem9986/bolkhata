@@ -36,6 +36,10 @@ const NUMBER_WORDS = {
   atharah: 18, unnis: 19, bees: 20, tees: 30, chalis: 40, pachaas: 50,
   pachas: 50, saath: 60, sattar: 70, assi: 80, nabbe: 90, sau: 100,
   hazaar: 1000, hazar: 1000, dedh: 1.5, dhed: 1.5, dhai: 2.5, sawa: 1.25,
+  // "sava" is the same word typed the other way, and it is the commoner spelling.
+  // Without it the word was not a number at all, so "sava sau" logged 100 and
+  // "sava lakh" logged 100000 - a quarter of the amount missing from the book.
+  sava: 1.25,
   adha: 0.5,
 
   // Kannada, written in Latin letters
