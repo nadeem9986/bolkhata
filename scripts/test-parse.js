@@ -22,6 +22,9 @@ const cases = [
   // a fraction word before a compound number multiplies the whole number: "sawa do sau"
   // is 250, not 1.25 plus two, times a hundred
   ['sawa do sau ka auto', 250, 'transport', 'spent'],
+  // the same word spelled "sava": it was not in the word list, so the amount lost its quarter
+  ['sava sau chai', 125, 'food', 'spent'],
+  ['sava lakh deposit', 125000, 'other', 'in'],
   ['dhai do hazaar ka rent', 5000, 'rent', 'spent'],
   ['dedh hazaar do sau ka petrol', 1700, 'transport', 'spent'],
   ['movie ticket do sau pachaas', 250, 'fun', 'spent'],
