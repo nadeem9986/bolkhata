@@ -25,6 +25,11 @@ const cases = [
   // the same word spelled "sava": it was not in the word list, so the amount lost its quarter
   ['sava sau chai', 125, 'food', 'spent'],
   ['sava lakh deposit', 125000, 'other', 'in'],
+  // "paune" is the other half of the same idiom: a quarter short of the round number,
+  // not three quarters of it
+  ['paune do sau ka chai', 175, 'food', 'spent'],
+  ['paune do hazaar ka rent', 1750, 'rent', 'spent'],
+  ['paune sau ka auto', 75, 'transport', 'spent'],
   ['dhai do hazaar ka rent', 5000, 'rent', 'spent'],
   ['dedh hazaar do sau ka petrol', 1700, 'transport', 'spent'],
   ['movie ticket do sau pachaas', 250, 'fun', 'spent'],
