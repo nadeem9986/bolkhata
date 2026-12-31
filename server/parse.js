@@ -40,6 +40,10 @@ const NUMBER_WORDS = {
   // Without it the word was not a number at all, so "sava sau" logged 100 and
   // "sava lakh" logged 100000 - a quarter of the amount missing from the book.
   sava: 1.25,
+  // "paune" is the other half of the same idiom: a quarter less than the round number,
+  // so "paune do sau" is 175 and "paune do hazaar" is 1750. It carries the minus sign
+  // because it is taken off, not multiplied in.
+  paune: -0.25,
   adha: 0.5,
 
   // Kannada, written in Latin letters
@@ -169,8 +173,27 @@ function tokenValue(token) {
 // "dedh", "dhai", "sawa" and "adha" multiply the number they come before, and that
 // number can be more than one word: "sawa do sau" is 1.25 x 200, not (1.25 + 2) x 100.
 const FRACTIONS = new Set([0.5, 1.25, 1.5, 2.5]);
+const QUARTER_LESS = -0.25;
+
+// The quarter a "paune" takes off is a quarter of the round number below it: 25 off two
+// hundred, 250 off two thousand. Multiplying by 0.75 would give 150 for "paune do sau",
+// and the idiom says 175.
+function quarterOf(n) {
+  let unit = 1;
+  while (unit * 10 <= n) unit *= 10;
+  return unit / 4;
+}
 
 function foldGroup(values) {
+  if (values.length > 1 && values[0] === QUARTER_LESS) {
+    let cut = 1;
+    while (cut < values.length && values[cut] < 100) cut += 1;
+    if (cut < values.length) cut += 1;
+    const part = foldGroup(values.slice(1, cut));
+    const rest = foldGroup(values.slice(cut));
+    if (part === null) return rest;
+    return part - quarterOf(part) + (rest === null ? 0 : rest);
+  }
   if (values.length > 1 && FRACTIONS.has(values[0])) {
     // take the number up to and including the next round word (hundred, thousand, lakh)
     let cut = 1;
