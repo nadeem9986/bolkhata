@@ -124,7 +124,14 @@ async function handleVoice(req, res) {
 
 async function handleSummary(req, res) {
   const body = await readBody(req, 2 * 1024 * 1024);
-  const entries = Array.isArray(body.entries) ? body.entries.slice(0, 5000) : [];
+  // The page sends the book oldest first, so the newest entries are at the end. Keeping the
+  // first 5000 dropped everything logged after that: once someone had a book that long, the
+  // week read "no spending logged this week" while they had just logged an expense. The most
+  // recent entries are the ones the week is about, so those are the ones that are kept, and
+  // the answer says when the book was longer than what was read.
+  const all = Array.isArray(body.entries) ? body.entries : [];
+  const entries = all.length > 5000 ? all.slice(-5000) : all;
+  const truncated = entries.length < all.length;
   const language = config.languages[body.language] || body.language || config.defaultLanguage;
 
   const summary = summarize(entries, body.language || 'en');
@@ -135,7 +142,8 @@ async function handleSummary(req, res) {
     provider: config.mode,
     audio: null,
     audioError: null,
-    notes: [],
+    truncated,
+    notes: truncated ? ['Only the most recent 5000 entries were counted.'] : [],
   };
 
   try {
@@ -145,7 +153,7 @@ async function handleSummary(req, res) {
       mimeType: spoken.mimeType,
       durationSec: spoken.durationSec,
     };
-    payload.notes = spoken.notes || [];
+    payload.notes = payload.notes.concat(spoken.notes || []);
   } catch (error) {
     // The words are still useful without the voice; say why the voice is missing.
     payload.audioError = error.message;
