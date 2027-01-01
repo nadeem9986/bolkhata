@@ -170,29 +170,37 @@ function tokenValue(token) {
  * Fold a run of number words into one amount.
  * "do sau" -> 200, "ek hazaar do sau" -> 1200, "dedh hazaar" -> 1500.
  */
-// "dedh", "dhai", "sawa" and "adha" multiply the number they come before, and that
-// number can be more than one word: "sawa do sau" is 1.25 x 200, not (1.25 + 2) x 100.
-const FRACTIONS = new Set([0.5, 1.25, 1.5, 2.5]);
+// "dedh", "dhai" and "adha" multiply the number they come before, and that number can be
+// more than one word: "dedh hazaar do sau" is 1.5 x 1000 plus 200.
+const FRACTIONS = new Set([0.5, 1.5, 2.5]);
+const QUARTER_MORE = 1.25;
 const QUARTER_LESS = -0.25;
 
-// The quarter a "paune" takes off is a quarter of the round number below it: 25 off two
-// hundred, 250 off two thousand. Multiplying by 0.75 would give 150 for "paune do sau",
-// and the idiom says 175.
-function quarterOf(n) {
-  let unit = 1;
-  while (unit * 10 <= n) unit *= 10;
-  return unit / 4;
+// "sawa" adds and "paune" takes off a quarter of the unit the number is said in: a
+// quarter of a hundred in "sawa do sau" (225) and "paune do sau" (175), a quarter of a
+// thousand in "sawa do hazaar" (2250), and a quarter of one when there is no round word,
+// so "paune das" is 9.75. Multiplying by 1.25 gave 250 for "sawa do sau", and dividing
+// the round number under it gave 7.5 for "paune das": both are a quarter of the wrong
+// thing, which in a ledger is a wrong amount of money.
+function quarterOf(values) {
+  for (let i = values.length - 1; i >= 0; i -= 1) {
+    if (values[i] >= 100) return values[i] / 4;
+  }
+  return 0.25;
 }
 
 function foldGroup(values) {
-  if (values.length > 1 && values[0] === QUARTER_LESS) {
+  if (values.length > 1 && (values[0] === QUARTER_LESS || values[0] === QUARTER_MORE)) {
     let cut = 1;
     while (cut < values.length && values[cut] < 100) cut += 1;
     if (cut < values.length) cut += 1;
-    const part = foldGroup(values.slice(1, cut));
+    const named = values.slice(1, cut);
+    const part = foldGroup(named);
     const rest = foldGroup(values.slice(cut));
     if (part === null) return rest;
-    return part - quarterOf(part) + (rest === null ? 0 : rest);
+    const quarter = quarterOf(named);
+    const sized = values[0] === QUARTER_LESS ? part - quarter : part + quarter;
+    return sized + (rest === null ? 0 : rest);
   }
   if (values.length > 1 && FRACTIONS.has(values[0])) {
     // take the number up to and including the next round word (hundred, thousand, lakh)
