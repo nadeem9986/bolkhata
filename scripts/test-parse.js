@@ -19,9 +19,12 @@ const cases = [
   ['doodh aur bread ke pachaas rupaye', 50, 'groceries', 'spent'],
   ['dawai ke dhai sau', 250, 'health', 'spent'],
   ['auto ke liye dedh sau diye', 150, 'transport', 'spent'],
-  // a fraction word before a compound number multiplies the whole number: "sawa do sau"
-  // is 250, not 1.25 plus two, times a hundred
-  ['sawa do sau ka auto', 250, 'transport', 'spent'],
+  // "sawa" adds a quarter of the unit the number is said in: "sawa do sau" is two hundred
+  // and a quarter of a hundred (225), and "sawa do hazaar" is 2250. Multiplying by 1.25
+  // gave 250, which is the price of two hundred and fifty.
+  ['sawa do sau ka auto', 225, 'transport', 'spent'],
+  ['sawa do hazaar ka rent', 2250, 'rent', 'spent'],
+  ['sawa do lakh ka deposit', 225000, 'other', 'in'],
   // the same word spelled "sava": it was not in the word list, so the amount lost its quarter
   ['sava sau chai', 125, 'food', 'spent'],
   ['sava lakh deposit', 125000, 'other', 'in'],
@@ -30,6 +33,10 @@ const cases = [
   ['paune do sau ka chai', 175, 'food', 'spent'],
   ['paune do hazaar ka rent', 1750, 'rent', 'spent'],
   ['paune sau ka auto', 75, 'transport', 'spent'],
+  // the quarter comes off the unit, so a number with no round word in it loses a quarter
+  // of one: "paune das" is 9.75, not 7.5, and "paune barah sau" is 1175, not 950.
+  ['paune das rupaye ki chai', 9.75, 'food', 'spent'],
+  ['paune barah sau ka rent', 1175, 'rent', 'spent'],
   ['dhai do hazaar ka rent', 5000, 'rent', 'spent'],
   ['dedh hazaar do sau ka petrol', 1700, 'transport', 'spent'],
   ['movie ticket do sau pachaas', 250, 'fun', 'spent'],
